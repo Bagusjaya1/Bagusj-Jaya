@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UndangDigital — Bagus Jaya</title>
+  <style>
+    :root {
+      --bg: #f6f4f1;
+      --surface: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --accent: #9b6f78;
+      --accent-soft: #fdf2f4;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255,255,255,.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { font-weight: 800; font-size: 16px; }
+    .brand small { display: block; font-weight: 500; font-size: 11px; color: var(--muted); }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, select, input, textarea {
+      font: inherit;
+    }
+    .btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-wa {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #fff;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    .hero-banner {
+      max-width: 1240px;
+      margin: 16px auto 0;
+      padding: 16px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .hero-banner h1 { margin: 0 0 4px; font-size: 18px; }
+    .hero-banner p { margin: 0; font-size: 13px; color: var(--muted); }
+    .layout {
+      max-width: 1240px;
+      margin: 16px auto 96px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fff;
+    }
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .theme-card {
+      text-align: left;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+    }
+    .theme-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 2px rgba(155,111,120,.2);
+    }
+    .theme-swatch {
+      height: 24px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+    .preview-stage {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--accent-soft);
+      padding: 28px 20px;
+      min-height: 620px;
+    }
+    .ornament-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .ornament {
+      position: absolute;
+      font-size: 24px;
+      opacity: .55;
+      animation: floatOrnament 7s ease-in-out infinite;
+    }
+    .ornament.o1 { top: 6%; left: 6%; animation-delay: 0s; }
+    .ornament.o2 { top: 14%; right: 8%; animation-delay: 1.5s; }
+    .ornament.o3 { bottom: 18%; left: 8%; animation-delay: 3s; }
+    .ornament.o4 { bottom: 8%; right: 6%; animation-delay: 4.5s; }
+    .ornament-layer.paused .ornament { animation: none; }
+    @keyframes floatOrnament {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-12px) rotate(10deg); }
+    }
+    .invitation-card {
+      position: relative;
+      z-index: 2;
+      max-width: 520px;
+      margin: 0 auto;
+      background: rgba(255,255,255,.94);
+      border-radius: 18px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0,0,0,.08);
+    }
+    .guest-badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .couple-title { margin: 6px 0; font-size: 30px; color: var(--accent); }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 16px 0;
+    }
+    .gallery-grid img, .gallery-slot {
+      width: 100%;
+      aspect-ratio: 4/5;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px dashed #cbd5e1;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .thumbs-editor {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .thumbs-editor img {
+      width: 100%;
+      aspect-ratio: 1/1;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .rsvp-box {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      text-align: left;
+    }
+    .wa-float {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 60;
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: #16a34a;
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 10px 24px rgba(22,163,74,.35);
+    }
+    .hidden-by-mode { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      UndangDigital
+      <small>Bagus Jaya • WA: 082258864448</small>
+    </div>
+    <div class="nav-actions">
+      <button type="button" class="btn" id="btnShowCatalog" data-buyer-ok>Katalog Tema</button>
+      <button type="button" class="btn" id="btnShowEditor" data-editor-only>Editor Undangan</button>
+      <button type="button" class="btn" id="btnToggleMusic">Putar Lagu</button>
+      <a class="btn btn-wa" id="headerWaBtn" href="https://wa.me/6285141106324" target="_blank" rel="noopener">Pesan via WA</a>
+    </div>
+  </header>
+
+  <section class="hero-banner" id="heroBanner" data-editor-only>
+    <div>
+      <h1>40 Tema Undangan Siap Pakai</h1>
+      <p>Edit teks, foto galeri, lagu latar, dan ornamen bergerak per tema, lalu kirim link klien/tamu.</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-primary" id="btnOpenAppsScript">Kode Google Apps Script</button>
+    </div>
+  </section>
+
+  <div class="layout">
+    <aside class="panel" id="editorPanel" data-editor-only>
+      <h2 style="margin:0 0 12px;font-size:16px;">Editor Undangan</h2>
+
+      <div class="field">
+        <label for="inpEventType">Jenis Acara</label>
+        <input id="inpEventType" type="text" value="Walimatul Ursy" />
+      </div>
+      <div class="field">
+        <label for="inpCouple">Nama Mempelai / Tokoh</label>
+        <input id="inpCouple" type="text" value="Bagus &amp; Siti" />
+      </div>
+      <div class="field">
+        <label for="inpParents">Nama Orang Tua / Keluarga</label>
+        <input id="inpParents" type="text" value="Putra Bpk. Ahmad &amp; Ibu Aminah • Putri Bpk. Budi &amp; Ibu Sari" />
+      </div>
+      <div class="field">
+        <label for="inpDate">Tanggal &amp; Waktu</label>
+        <input id="inpDate" type="text" value="Senin, 11 Januari 2027 • 09:00 WIB" />
+      </div>
+      <div class="field">
+        <label for="inpVenue">Lokasi Acara</label>
+        <textarea id="inpVenue" rows="2">Gedung Serbaguna Bagus Jaya, Jl. Merdeka No. 10, Lampung Tengah</textarea>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;" />
+      <h3 style="margin:0 0 8px;font-size:14px;">Foto &amp; Galeri Pengantin (Per Tema)</h3>
+      <div class="field">
+        <label for="inpPhotoFiles">Upload Foto (maks. 6)</label>
+        <input id="inpPhotoFiles" type="file" accept="image/*" multiple />
+      </div>
+      <div class="field">
+        <label for="inpPhotoUrls">Atau URL Foto (1 baris = 1 foto)</label>
+        <textarea id="inpPhotoUrls" rows="2" placeholder="https://.../foto1.jpg"></textarea>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <button type="button" class="btn btn-primary" id="btnSavePhotos" style="flex:1;">Simpan Foto Tema</button>
+        <button type="button" class="btn" id="btnClearPhotos">Hapus</button>
+      </div>
+      <div class="thumbs-editor" id="editorPhotoThumbs"></div>
+
+      <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;" />
+      <h3 style="margin:0 0 8px;font-size:14px;">Lagu Latar &amp; Ornamen Bergerak</h3>
+      <div class="field">
+        <label for="inpAudioFile">Upload Lagu (MP3/Audio)</label>
+        <input id="inpAudioFile" type="file" accept="audio/*" />
+      </div>
+      <div class="field">
+        <label for="inpAudioUrl">Atau URL Lagu MP3</label>
+        <input id="inpAudioUrl" type="url" placeholder="https://.../lagu-akad.mp3" />
+      </div>
+      <div class="field">
+        <label for="selOrnament">Gaya Ornamen Bergerak</label>
+        <select id="selOrnament">
+          <option value="floral">Bunga &amp; Daun (Floral)</option>
+          <option value="sparkle">Kilau Emas (Sparkle)</option>
+          <option value="hearts">Hati Lembut (Hearts)</option>
+          <option value="none">Matikan Ornamen</option>
+        </select>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;" />
+      <h3 style="margin:0 0 8px;font-size:14px;">Google Sheets RSVP &amp; Link Klien</h3>
+      <div class="field">
+        <label for="inpGasUrl">URL Web App Google Apps Script</label>
+        <input id="inpGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="field">
+        <label for="inpClientName">Nama Klien / Tamu</label>
+        <input id="inpClientName" type="text" value="Bapak &amp; Ibu Tamu" />
+      </div>
+      <div class="field">
+        <label for="inpClientWa">No. WA Klien (628...)</label>
+        <input id="inpClientWa" type="text" placeholder="6281234567890" />
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-wa" id="btnSendClientWa" style="flex:1;">Kirim Link Klien ke WA</button>
+        <button type="button" class="btn" id="btnCopyClientLink">Salin Link</button>
+      </div>
+      <p id="clientLinkPreview" style="font-size:11px;color:var(--muted);word-break:break-all;margin:8px 0 0;"></p>
+    </aside>
+
+    <main>
+      <section class="panel" id="catalogSection" data-buyer-ok style="margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h2 style="margin:0;font-size:16px;">Katalog 40 Tema</h2>
+          <span id="activeThemeBadge" style="font-size:12px;color:var(--accent);font-weight:700;">Tema: Floral Elegance</span>
+        </div>
+        <div class="catalog-grid" id="catalogGrid"></div>
+      </section>
+
+      <section class="preview-stage" id="previewStage">
+        <div class="ornament-layer" id="ornamentLayer">
+          <span class="ornament o1" data-orn>🌸</span>
+          <span class="ornament o2" data-orn>🍃</span>
+          <span class="ornament o3" data-orn>✨</span>
+          <span class="ornament o4" data-orn>🌸</span>
+        </div>
+
+        <article class="invitation-card">
+          <div class="guest-badge" id="guestGreeting">Kepada Yth. Bapak &amp; Ibu Tamu</div>
+          <div id="pvEventType" style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);">Walimatul Ursy</div>
+          <h2 class="couple-title" id="pvCouple">Bagus &amp; Siti</h2>
+          <p id="pvParents" style="font-size:13px;color:var(--muted);margin:0 0 12px;">Putra Bpk. Ahmad &amp; Ibu Aminah • Putri Bpk. Budi &amp; Ibu Sari</p>
+          <p id="pvDate" style="font-size:14px;font-weight:700;margin:0 0 6px;">Senin, 11 Januari 2027 • 09:00 WIB</p>
+          <p id="pvVenue" style="font-size:13px;color:var(--muted);margin:0 0 14px;">Gedung Serbaguna Bagus Jaya, Jl. Merdeka No. 10, Lampung Tengah</p>
+
+          <div class="gallery-grid" id="pvGallery"></div>
+
+          <audio id="bgAudio" controls loop style="width:100%;margin-top:8px;"></audio>
+
+          <div class="rsvp-box">
+            <h3 style="margin:0 0 8px;font-size:14px;">Konfirmasi Kehadiran (RSVP)</h3>
+            <form id="rsvpForm" style="display:grid;gap:8px;">
+              <input type="text" id="rsvpName" placeholder="Nama Tamu" required style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;" />
+              <select id="rsvpStatus" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+                <option value="Hadir">Hadir</option>
+                <option value="Ragu-ragu">Ragu-ragu</option>
+                <option value="Tidak Hadir">Tidak Hadir</option>
+              </select>
+              <input type="text" id="rsvpNote" placeholder="Ucapan / doa" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;" />
+              <button type="submit" class="btn btn-primary">Kirim RSVP</button>
+              <div id="rsvpFeedback" style="font-size:12px;color:#0f766e;"></div>
+            </form>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <a class="wa-float" id="waOrderFloatBtn" href="https://wa.me/6282258864449" target="_blank" rel="noopener">
+    Pesan WA • 082258864448
+  </a>
+
+  <script>
+  (() => {
+    const BASE_URL = 'https://bagusjaya1.github.io/undangan-digital-bagusjaya/';
+    const WA_MAIN = '6282258864449';
+    const STORE_KEY = 'bj_undangan_v3';
+
+    const PALETTES = [
+      ['#fdf2f4', '#9b6f78'], ['#f0fdf4', '#15803d'], ['#eff6ff', '#1d4ed8'],
+      ['#fefce8', '#a16207'], ['#faf5ff', '#7e22ce'], ['#fff7ed', '#c2410c']
+    ];
+
+    const THEMES = Array.from({ length: 40 }, (_, i) => {
+      const names = [
+        'Floral Elegance', 'Rustic Kayu', 'Royal Gold', 'Garden Sage', 'Minimalist Ivory',
+        'Batik Jawa', 'Modern Navy', 'Rose Quartz', 'Emerald Leaf', 'Lavender Mist'
+      ];
+      const base = names[i % names.length];
+      const label = i < names.length ? base : `${base} ${Math.floor(i / names.length) + 1}`;
+      const [bg, accent] = PALETTES[i % PALETTES.length];
+      return { id: `theme-${i + 1}`, name: label, bg, accent };
+    });
+
+    const params = new URLSearchParams(location.search);
+    const mode = (params.get('mode') || '').toLowerCase();
+    const view = (params.get('view') || '').toLowerCase();
+    const isGuest = ['1', 'true'].includes((params.get('guest') || '').toLowerCase()) || mode === 'guest' || mode === 'tamu';
+    const isClient = ['1', 'true'].includes((params.get('client') || '').toLowerCase()) || mode === 'client';
+    const isBuyer = view === 'buyer' || mode === 'buyer';
+    const isLockedView = isGuest || isClient;
+
+    function loadState() {
+      try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (_) { return {}; }
+    }
+    const state = loadState();
+    state.photosByTheme = state.photosByTheme || {};
+    state.audioByTheme = state.audioByTheme || {};
+    state.gasUrl = state.gasUrl || '';
+
+    const initialTheme = THEMES.find((t) => t.name.toLowerCase() === (params.get('tema') || '').toLowerCase()) || THEMES[0];
+    let activeTheme = initialTheme;
+
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); return true; }
+      catch (_) { alert('Penyimpanan browser penuh. Gunakan URL foto/lagu atau kompres file.'); return false; }
+    }
+
+    function applyModeRules() {
+      if (isLockedView || isBuyer) {
+        document.querySelectorAll('[data-editor-only]').forEach((el) => el.classList.add('hidden-by-mode'));
+      }
+      if (isLockedView) {
+        const cat = document.getElementById('catalogSection');
+        const btnCat = document.getElementById('btnShowCatalog');
+        if (cat) cat.classList.add('hidden-by-mode');
+        if (btnCat) btnCat.classList.add('hidden-by-mode');
+      }
+    }
+
+    function setOrnamentStyle(kind) {
+      const layer = document.getElementById('ornamentLayer');
+      const icons = {
+        floral: ['🌸', '🍃', '🌿', '🌸'],
+        sparkle: ['✨', '⭐', '✦', '✨'],
+        hearts: ['💕', '🕊️', '🤍', '💕'],
+        none: ['', '', '', '']
+      }[kind] || ['🌸', '🍃', '✨', '🌸'];
+
+      layer.classList.toggle('paused', kind === 'none');
+      layer.querySelectorAll('[data-orn]').forEach((el, i) => {
+        el.textContent = icons[i] || '';
+      });
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById('catalogGrid');
+      grid.innerHTML = '';
+      THEMES.forEach((t) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'theme-card' + (t.id === activeTheme.id ? ' active' : '');
+        btn.innerHTML = `<div class="theme-swatch" style="background:linear-gradient(135deg,${t.bg},${t.accent});"></div><strong style="font-size:12px;">${t.name}</strong>`;
+        btn.addEventListener('click', () => {
+          activeTheme = t;
+          syncAll();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderGallery() {
+      const photos = state.photosByTheme[activeTheme.name] || [];
+      const pv = document.getElementById('pvGallery');
+      const thumbs = document.getElementById('editorPhotoThumbs');
+
+      pv.innerHTML = Array.from({ length: 6 }, (_, i) =>
+        photos[i]
+          ? `<img src="${photos[i]}" alt="Foto pengantin ${i + 1}" />`
+          : `<div class="gallery-slot">Foto ${i + 1}</div>`
+      ).join('');
+
+      if (thumbs) {
+        thumbs.innerHTML = photos.map((src, i) => `<img src="${src}" alt="Thumb ${i + 1}" />`).join('');
+      }
+    }
+
+    function buildClientLink() {
+      const nama = (document.getElementById('inpClientName')?.value || 'Bapak & Ibu Tamu').trim();
+      const paramMode = isBuyer ? 'view=buyer&' : 'client=1&';
+      return `${BASE_URL}?${paramMode}tema=${encodeURIComponent(activeTheme.name)}&to=${encodeURIComponent(nama)}`;
+    }
+
+    function syncAll() {
+      document.documentElement.style.setProperty('--accent', activeTheme.accent);
+      document.documentElement.style.setProperty('--accent-soft', activeTheme.bg);
+      document.getElementById('activeThemeBadge').textContent = `Tema: ${activeTheme.name}`;
+
+      const toParam = params.get('to') || document.getElementById('inpClientName')?.value || 'Bapak & Ibu Tamu';
+      document.getElementById('guestGreeting').textContent = `Kepada Yth. ${toParam}`;
+      document.getElementById('pvEventType').textContent = document.getElementById('inpEventType').value;
+      document.getElementById('pvCouple').textContent = document.getElementById('inpCouple').value;
+      document.getElementById('pvParents').textContent = document.getElementById('inpParents').value;
+      document.getElementById('pvDate').textContent = document.getElementById('inpDate').value;
+      document.getElementById('pvVenue').textContent = document.getElementById('inpVenue').value;
+
+      const audioSrc = state.audioByTheme[activeTheme.name] || document.getElementById('inpAudioUrl')?.value || '';
+      const audioEl = document.getElementById('bgAudio');
+      if (audioSrc && audioEl.src !== audioSrc) audioEl.src = audioSrc;
+
+      setOrnamentStyle(document.getElementById('selOrnament')?.value || 'floral');
+
+      const waMsg = encodeURIComponent(`Halo Bagus Jaya, saya ingin pesan undangan tema "${activeTheme.name}".`);
+      document.getElementById('headerWaBtn').href = `https://wa.me/${WA_MAIN}?text=${waMsg}`;
+      document.getElementById('waOrderFloatBtn').href = `https://wa.me/${WA_MAIN}?text=${waMsg}`;
+
+      const linkPreview = document.getElementById('clientLinkPreview');
+      if (linkPreview) linkPreview.textContent = buildClientLink();
+
+      renderCatalog();
+      renderGallery();
+      applyModeRules();
+    }
+
+    ['inpEventType', 'inpCouple', 'inpParents', 'inpDate', 'inpVenue', 'inpAudioUrl', 'selOrnament', 'inpClientName'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('input', syncAll);
+      document.getElementById(id)?.addEventListener('change', syncAll);
+    });
+
+    document.getElementById('inpGasUrl')?.addEventListener('input', (e) => {
+      state.gasUrl = e.target.value.trim();
+      saveState();
+    });
+
+    document.getElementById('btnSavePhotos')?.addEventListener('click', async () => {
+      const files = Array.from(document.getElementById('inpPhotoFiles').files || []).slice(0, 6);
+      const urls = document.getElementById('inpPhotoUrls').value.split('\n').map((s) => s.trim()).filter((s) => /^https?:\/\//i.test(s));
+      const uploaded = await Promise.all(files.map((f) => new Promise((res) => {
+        const r = new FileReader();
+        r.onload = () => res(String(r.result || ''));
+        r.onerror = () => res('');
+        r.readAsDataURL(f);
+      })));
+      const list = (uploaded.filter(Boolean).length ? uploaded.filter(Boolean) : urls).slice(0, 6);
+      state.photosByTheme[activeTheme.name] = list;
+      if (saveState()) renderGallery();
+    });
+
+    document.getElementById('btnClearPhotos')?.addEventListener('click', () => {
+      delete state.photosByTheme[activeTheme.name];
+      saveState();
+      renderGallery();
+    });
+
+    document.getElementById('inpAudioFile')?.addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        state.audioByTheme[activeTheme.name] = String(r.result || '');
+        saveState();
+        syncAll();
+      };
+      r.readAsDataURL(f);
+    });
+
+    document.getElementById('btnToggleMusic')?.addEventListener('click', () => {
+      const a = document.getElementById('bgAudio');
+      if (!a.src) return alert('Pasang file/URL lagu terlebih dahulu di Editor Undangan.');
+      if (a.paused) { a.play().catch(() => {}); } else { a.pause(); }
+    });
+
+    document.getElementById('btnShowCatalog')?.addEventListener('click', () => {
+      document.getElementById('catalogSection').scrollIntoView({ behavior: 'smooth' });
+    });
+    document.getElementById('btnShowEditor')?.addEventListener('click', () => {
+      document.getElementById('editorPanel').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.getElementById('btnSendClientWa')?.addEventListener('click', () => {
+      const waClient = (document.getElementById('inpClientWa').value || '').replace(/\D/g, '') || WA_MAIN;
+      const link = buildClientLink();
+      const text = encodeURIComponent(`Halo, berikut link preview undangan dari Bagus Jaya (WA: ${WA_MAIN}):\n${link}`);
+      window.open(`https://wa.me/${waClient}?text=${text}`, '_blank', 'noopener');
+    });
+
+    document.getElementById('btnCopyClientLink')?.addEventListener('click', async () => {
+      const link = buildClientLink();
+      try { await navigator.clipboard.writeText(link); alert('Link klien tersalin.'); }
+      catch (_) { prompt('Salin link:', link); }
+    });
+
+    document.getElementById('btnOpenAppsScript')?.addEventListener('click', () => {
+      alert(
+        'Apps Script RSVP:\n' +
+        'function doPost(e){const sh=SpreadsheetApp.getActiveSpreadsheet().getSheetByName("RSVP")||SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();const d=JSON.parse(e.postData.contents);sh.appendRow([new Date(),d.theme,d.name,d.status,d.note]);return ContentService.createTextOutput("OK");}'
+      );
+    });
+
+    document.getElementById('rsvpForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fb = document.getElementById('rsvpFeedback');
+      const payload = {
+        theme: activeTheme.name,
+        name: document.getElementById('rsvpName').value.trim(),
+        status: document.getElementById('rsvpStatus').value,
+        note: document.getElementById('rsvpNote').value.trim()
+      };
+      if (!state.gasUrl) {
+        fb.textContent = 'RSVP tercatat lokal (isi URL Google Apps Script di editor untuk kirim ke Sheets).';
+        return;
+      }
+      try {
+        await fetch(state.gasUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) });
+        fb.textContent = 'Terima kasih, RSVP terkirim ke Google Sheets.';
+        e.target.reset();
+      } catch (_) {
+        fb.textContent = 'Gagal mengirim RSVP. Periksa URL Web App.';
+      }
+    });
+
+    if (state.gasUrl) document.getElementById('inpGasUrl').value = state.gasUrl;
+    syncAll();
+  })();
+  </script>
+</body>
+</html>
